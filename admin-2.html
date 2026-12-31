@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230d9488%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230284c8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2221%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.2%22%2F%3E%3Cpath%20d%3D%22M11%2032h42M32%2011c7%206%2010%2013%2010%2021S39%2047%2032%2053M32%2011c-7%206-10%2013-10%2021s3%2015%2010%2021%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M26%2023h12M32%2023v20%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>TRAVOLIUM COMPANY LTD – Admin Control Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --secondary: #0284c8;
+      --gold: #ea580c;
+      --bg: #0f172a;
+      --sidebar: #020617;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+    body, button, input, select { letter-spacing: -0.01em; }
+    p, label, span, button, h1, h2, h3, h4 { overflow-wrap: anywhere; }
+    button i { width: 18px; text-align: center; flex: 0 0 18px; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #2dd4bf, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 26px;
+      padding-left: 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item { gap: 12px; min-height: 46px; line-height: 1.25; }
+    .nav-item i { font-size: 1rem; opacity: .95; }
+    .nav-item span { flex: 1; }
+    .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+
+    .main {
+      margin-left: 250px;
+      padding: 28px 24px;
+      max-width: 1200px;
+    }
+    .page-title { font-size: clamp(1.35rem, 2.5vw, 1.7rem); font-weight: 800; margin-bottom: 6px; letter-spacing: -.035em; line-height: 1.2; }
+    .page-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; line-height: 1.6; max-width: 760px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left;
+      padding: 11px 10px;
+      color: var(--muted);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    td { padding: 12px 10px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); vertical-align: middle; }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-pending { background: #422006; color: #fbbf24; }
+    .badge-active, .badge-approved { background: #064e3b; color: #34d399; }
+    .badge-rejected { background: #450a0a; color: #f87171; }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+
+    .form-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .form-group { flex: 1; min-width: 190px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .hidden { display: none !important; }
+    .login-wrap { max-width: 400px; margin: 90px auto; padding: 0 16px; }
+    .login-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 34px 28px; }
+    .login-card h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; text-align: center; }
+    .login-card p { text-align: center; color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .user-action { min-width: 76px; padding: 7px 11px; border-radius: 8px; font-size: .73rem; line-height: 1.15; white-space: nowrap; box-shadow: 0 2px 7px rgba(0,0,0,.16); }
+    .user-action-activate { background: #059669; color: #fff; }
+    .user-action-reject { background: #dc2626; color: #fff; }
+    .user-action:active { transform: scale(.96); }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 52px; }
+    .toggle-pass { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:36px; height:36px; display:flex; align-items:center; justify-content:center; border:0; border-radius:9px; background:transparent; color:#5eead4; font-size:1.05rem; cursor:pointer; }
+    .toggle-pass:active { background:rgba(45,212,191,.15); transform:translateY(-50%) scale(.94); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; width: 100%; max-width: 430px; }
+    .modal h3 { margin-bottom: 16px; }
+    .empty { color: var(--muted); font-size: 0.9rem; text-align: center; padding: 26px; }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      font-weight: 700;
+      color: #2dd4bf;
+    }
+    .err-box { background: #450a0a; color: #fca5a5; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
+
+    @media(max-width: 820px) {
+      .sidebar {
+        width: 100%; position: sticky; top: 0; bottom: auto; height: auto;
+        padding: 12px 12px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px; border-right: 0; border-bottom: 1px solid var(--border);
+        box-shadow: 0 8px 22px rgba(0,0,0,.18);
+      }
+      .brand { grid-column: 1 / -1; margin: 0 0 3px; padding: 2px 4px 8px; font-size: .98rem; }
+      .nav-item { min-width: 0; width: 100%; margin: 0; padding: 10px 7px; min-height: 48px;
+        justify-content: center; gap: 7px; font-size: .73rem; border: 1px solid rgba(148,163,184,.12); }
+      .nav-item span { flex: 0 1 auto; text-align: left; }
+      .nav-item[onclick="adminLogout()"] { grid-column: 1 / -1; margin-top: 2px !important; }
+      .main { margin-left: 0; padding: 20px 14px 30px; max-width: none; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { padding: 14px; min-width: 0; }
+      .stat-value { font-size: 1.25rem; overflow-wrap: anywhere; }
+      .card { padding: 16px; }
+      .card h3 { align-items: flex-start; }
+    }
+    @media(max-width: 380px) {
+      .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand, .nav-item[onclick="adminLogout()"] { grid-column: 1 / -1; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-value { font-size: 1.1rem; }
+    }
+
+    .stats .stat-card { display:flex; flex-direction:column; justify-content:center; min-height:108px; }
+    .stat-label { line-height:1.4; letter-spacing:.01em; }
+    .stat-value { line-height:1.25; }
+    .card h3 { line-height:1.35; }
+    table th, table td { line-height:1.5; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; line-height:1.3; }
+    .login-card h1 { letter-spacing:-.03em; }
+    @media(min-width:821px) {
+      .sidebar { overflow-y:auto; }
+      .main { width:calc(100% - 250px); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay hidden">Loading data...</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login" class="login-wrap">
+  <div class="login-card">
+    <h1>Admin Control Panel</h1>
+    <p>TRAVOLIUM COMPANY LTD</p>
+    <div id="login-err" class="err-box"></div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label>Admin Password</label>
+      <div class="password-wrap">
+        <input type="password" id="admin-pass" placeholder="Enter admin password" />
+        <button type="button" class="toggle-pass" id="admin-pass-toggle" aria-label="Show password" title="Show password" onclick="toggleAdminPass()"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:13px;font-size:0.96rem;" onclick="adminLogin()">Sign In to Admin</button>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand">TRAVOLIUM ADMIN</div>
+    <button class="nav-item active" data-page="overview" onclick="showPage('overview')"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Overview</span></button>
+    <button class="nav-item" data-page="users" onclick="showPage('users')"><i class="fa-solid fa-users" aria-hidden="true"></i><span>All Users</span></button>
+    <button class="nav-item" data-page="investments" onclick="showPage('investments')"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Investments</span></button>
+    <button class="nav-item" data-page="withdrawals" onclick="showPage('withdrawals')"><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Withdrawals</span></button>
+    <button class="nav-item" data-page="transactions" onclick="showPage('transactions')"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>All Transactions</span></button>
+    <button class="nav-item" data-page="settings" onclick="showPage('settings')"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Payment &amp; Settings</span></button>
+    <button class="nav-item" style="margin-top:auto;color:#f87171;" onclick="adminLogout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>Log Out</span></button>
+  </aside>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <div id="page-overview">
+      <div class="page-title">System Overview</div>
+      <div class="page-sub">Manage activations, investments, withdrawals, and payment settings</div>
+      <div class="stats" id="stats-row"></div>
+      <div class="card">
+        <h3>Pending Account Activations (4,700 RWF Fee)</h3>
+        <div id="pending-list"></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="page-users" class="hidden">
+      <div class="page-title">Registered Users</div>
+      <div class="page-sub">Activate users so they receive their 7,500 RWF Welcome Bonus</div>
+      <div class="card">
+        <h3>
+          <span>User Directory</span>
+          <input type="text" id="user-search" placeholder="Search user or phone..." style="width:210px;padding:8px 12px;font-size:0.84rem;" oninput="renderUsers()" />
+        </h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Balance</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVESTMENTS -->
+    <div id="page-investments" class="hidden">
+      <div class="page-title">Investment Plans</div>
+      <div class="page-sub">View and approve users who selected Investment Shares</div>
+      <div class="card">
+        <h3>Investment Orders</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Phone</th>
+                <th>Plan Selected</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="investments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div id="page-withdrawals" class="hidden">
+      <div class="page-title">Withdrawal Requests</div>
+      <div class="page-sub">Approve or reject user payout requests</div>
+      <div class="card">
+        <h3>Payout Queue</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Method</th>
+                <th>Phone</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL TRANSACTIONS -->
+    <div id="page-transactions" class="hidden">
+      <div class="page-title">All User Transactions</div>
+      <div class="page-sub">Complete log of bonuses, task earnings, investments, and withdrawals</div>
+      <div class="card">
+        <h3>Activity Feed</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="hidden">
+      <div class="page-title">MoMo Payment & System Settings</div>
+      <div class="page-sub">Update MoMo Code, Account Name, USSD Code, and Bonus amounts</div>
+      <div class="card">
+        <h3>MTN MoMo & Activation Configuration</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>MoMo Pay Code</label>
+            <input type="text" id="set-paycode" placeholder="000564" />
+          </div>
+          <div class="form-group">
+            <label>Registered Account Name</label>
+            <input type="text" id="set-payname" placeholder="N AND M PHONE SHOP LTD" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Activation Fee (RWF)</label>
+            <input type="number" id="set-payamount" placeholder="4700" />
+          </div>
+          <div class="form-group">
+            <label>Welcome Bonus (RWF)</label>
+            <input type="number" id="set-bonus" placeholder="7500" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>USSD Code Format (Use {CODE} and {AMOUNT})</label>
+            <input type="text" id="set-ussd" placeholder="*182*8*1*{CODE}*{AMOUNT}#" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Payment Settings</button>
+      </div>
+
+      <div class="card">
+        <h3>Manual Balance Credit</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="addbal-user" placeholder="Enter username" />
+          </div>
+          <div class="form-group">
+            <label>Amount (RWF)</label>
+            <input type="number" id="addbal-amount" placeholder="5000" />
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="addBalanceManual()">Credit User Balance</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div id="edit-modal" class="modal-bg hidden">
+  <div class="modal">
+    <h3>Edit User Account</h3>
+    <input type="hidden" id="edit-username" />
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Full Name</label>
+      <input type="text" id="edit-fullname" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Phone Number</label>
+      <input type="text" id="edit-phone" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Status</label>
+      <select id="edit-status">
+        <option value="pending">Pending</option>
+        <option value="active">Active</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label>Balance (RWF)</label>
+      <input type="number" id="edit-balance" />
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="saveEditUser()">Save Changes</button>
+      <button class="btn btn-outline" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBI_e3uF2dvxrnLoEUHviSmKpTtKsf7tfU",
+  authDomain: "trv-rwa.firebaseapp.com",
+  projectId: "trv-rwa",
+  storageBucket: "trv-rwa.firebasestorage.app",
+  messagingSenderId: "445270970241",
+  appId: "1:445270970241:web:c2ea517d8f635edf3f6280",
+  measurementId: "G-3XLWBGSN39"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const ADMIN_PASS = "Alain123";
+
+function showLoading(v) {
+  document.getElementById("loading").classList.toggle("hidden", !v);
+}
+
+function toggleAdminPass() {
+  const input = document.getElementById("admin-pass");
+  const button = document.getElementById("admin-pass-toggle");
+  const showing = input.type === "password";
+  input.type = showing ? "text" : "password";
+  button.innerHTML = showing ? '<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>' : '<i class="fa-solid fa-eye" aria-hidden="true"></i>';
+  button.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+  button.title = showing ? "Hide password" : "Show password";
+}
+
+function adminLogin() {
+  const pass = document.getElementById("admin-pass").value;
+  const err = document.getElementById("login-err");
+  err.style.display = "none";
+  if (pass === ADMIN_PASS) {
+    sessionStorage.setItem("travolium_admin", "1");
+    document.getElementById("admin-login").classList.add("hidden");
+    document.getElementById("admin-app").classList.remove("hidden");
+    showPage("overview");
+  } else {
+    err.textContent = "Incorrect admin password. Please try again.";
+    err.style.display = "block";
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem("travolium_admin");
+  document.getElementById("admin-app").classList.add("hidden");
+  document.getElementById("admin-login").classList.remove("hidden");
+  document.getElementById("admin-pass").value = "";
+}
+
+function showPage(name) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  const btn = document.querySelector(`.nav-item[data-page="${name}"]`);
+  if (btn) btn.classList.add("active");
+
+  ["overview", "users", "investments", "withdrawals", "transactions", "settings"].forEach(p => {
+    document.getElementById("page-" + p).classList.add("hidden");
+  });
+  document.getElementById("page-" + name).classList.remove("hidden");
+
+  if (name === "overview") renderOverview();
+  if (name === "users") renderUsers();
+  if (name === "investments") renderInvestments();
+  if (name === "withdrawals") renderWithdrawals();
+  if (name === "transactions") renderAllTransactions();
+  if (name === "settings") loadSettingsForm();
+}
+
+async function getAllUsers() {
+  const snap = await db.collection("users").get();
+  return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+}
+
+async function getSettings() {
+  const doc = await db.collection("settings").doc("main").get();
+  if (doc.exists) return doc.data();
+  const def = {
+    payCode: "000564",
+    payName: "N AND M PHONE SHOP LTD",
+    payAmount: 4700,
+    welcomeBonus: 7500,
+    ussdTemplate: "*182*8*1*{CODE}*{AMOUNT}#"
+  };
+  await db.collection("settings").doc("main").set(def);
+  return def;
+}
+
+async function updateUser(username, data) {
+  await db.collection("users").doc(username.toLowerCase()).update(data);
+}
+
+/* OVERVIEW */
+async function renderOverview() {
+  showLoading(true);
+  try {
+    const users = await getAllUsers();
+    const pending = users.filter(u => u.status === "pending");
+    const active = users.filter(u => u.status === "active");
+    const totalBal = users.reduce((s, u) => s + (u.balance || 0), 0);
+
+    let invPending = 0, wdPending = 0;
+    users.forEach(u => {
+      (u.investments || []).forEach(i => { if (i.status === "pending") invPending++; });
+      (u.withdrawals || []).forEach(w => { if (w.status === "pending") wdPending++; });
+    });
+
+    document.getElementById("stats-row").innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">${users.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Activation</div><div class="stat-value" style="color:#fbbf24;">${pending.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Active Users</div><div class="stat-value" style="color:#34d399;">${active.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Total User Balances</div><div class="stat-value">${totalBal.toLocaleString()} RWF</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Investments</div><div class="stat-value" style="color:#38bdf8;">${invPending}</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Withdrawals</div><div class="stat-value" style="color:#f87171;">${wdPending}</div></div>
+    `;
+
+    const list = document.getElementById("pending-list");
+    if (!pending.length) {
+      list.innerHTML = '<div class="empty">No pending user activations right now.</div>';
+      return;
+    }
+
+    list.innerHTML = `
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Username</th><th>Full Name</th><th>Phone</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${pending.map(u => `
+              <tr>
+                <td><strong>${u.username}</strong></td>
+                <td>${u.fullname || ''}</td>
+                <td>${u.phone || ''}</td>
+                <td>${u.paymentSubmitted ? '<span class="badge badge-active">Clicked Continue</span>' : '<span class="badge badge-pending">Registered</span>'}</td>
+                <td class="actions">
+                  <button class="btn user-action user-action-activate" onclick="approveUser('${u.username}')">Activate</button>
+                  <button class="btn user-action user-action-reject" onclick="rejectUser('${u.username}')">Reject</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* USERS */
+async function renderUsers() {
+  showLoading(true);
+  try {
+    const q = (document.getElementById("user-search").value || "").toLowerCase();
+    let users = await getAllUsers();
+    if (q) {
+      users = users.filter(u =>
+        (u.username || "").toLowerCase().includes(q) ||
+        (u.fullname || "").toLowerCase().includes(q) ||
+        (u.phone || "").includes(q)
+      );
+    }
+    const tbody = document.getElementById("users-tbody");
+    if (!users.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">No users found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.username}</strong></td>
+        <td>${u.fullname || ''}</td>
+        <td>${u.phone || ''}</td>
+        <td><span class="badge badge-${u.status}">${u.status.toUpperCase()}</span></td>
+        <td><strong>${(u.balance || 0).toLocaleString()} RWF</strong></td>
+        <td class="actions">
+          <button class="btn btn-sm btn-outline" onclick="openEdit('${u.username}')">Edit</button>
+          ${u.status !== 'active' ? `<button class="btn user-action user-action-activate" onclick="approveUser('${u.username}')">Activate</button>` : ''}
+          <button class="btn btn-sm btn-danger" onclick="deleteUser('${u.username}')">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function approveUser(username) {
+  showLoading(true);
+  try {
+    const s = await getSettings();
+    const bonus = Number(s.welcomeBonus) || 7500;
+    const ref = db.collection("users").doc(username.toLowerCase());
+    const result = await db.runTransaction(async transaction => {
+      const doc = await transaction.get(ref);
+      if (!doc.exists) throw new Error("User not found.");
+      const u = doc.data();
+      const hist = Array.isArray(u.history) ? u.history.slice() : [];
+      const alreadyGranted = u.welcomeGiven === true || hist.some(h =>
+        h && h.type === "bonus" && h.note === "Welcome Bonus Credited"
+      );
+      const updates = { status: "active" };
+      if (!alreadyGranted) {
+        updates.balance = (Number(u.balance) || 0) + bonus;
+        updates.welcomeGiven = true;
+        hist.unshift({
+          type: "bonus",
+          amount: bonus,
+          note: "Welcome Bonus Credited",
+          at: new Date().toISOString()
+        });
+        updates.history = hist;
+      } else if (u.welcomeGiven !== true) {
+        updates.welcomeGiven = true;
+      }
+      transaction.update(ref, updates);
+      return { bonusAdded: !alreadyGranted };
+    });
+    alert(result.bonusAdded
+      ? `${username} is now ACTIVE. The one-time welcome bonus of ${bonus.toLocaleString()} RWF was credited.`
+      : `${username} is now ACTIVE. The welcome bonus had already been credited and was not added again.`);
+    renderOverview();
+    renderUsers();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function rejectUser(username) {
+  if (!confirm(`Reject ${username}?`)) return;
+  showLoading(true);
+  try {
+    await updateUser(username, { status: "rejected" });
+    renderOverview();
+    renderUsers();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function deleteUser(username) {
+  if (!confirm(`Permanently delete ${username}?`)) return;
+  showLoading(true);
+  try {
+    await db.collection("users").doc(username.toLowerCase()).delete();
+    renderUsers();
+    renderOverview();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function openEdit(username) {
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    if (!doc.exists) return;
+    const u = doc.data();
+    document.getElementById("edit-username").value = username;
+    document.getElementById("edit-fullname").value = u.fullname || "";
+    document.getElementById("edit-phone").value = u.phone || "";
+    document.getElementById("edit-status").value = u.status || "pending";
+    document.getElementById("edit-balance").value = u.balance || 0;
+    document.getElementById("edit-modal").classList.remove("hidden");
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+function closeEdit() { document.getElementById("edit-modal").classList.add("hidden"); }
+
+async function saveEditUser() {
+  const username = document.getElementById("edit-username").value;
+  showLoading(true);
+  try {
+    await updateUser(username, {
+      fullname: document.getElementById("edit-fullname").value.trim(),
+      phone: document.getElementById("edit-phone").value.trim(),
+      status: document.getElementById("edit-status").value,
+      balance: parseInt(document.getElementById("edit-balance").value, 10) || 0
+    });
+    closeEdit();
+    renderUsers();
+    renderOverview();
+    alert("User updated successfully.");
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* INVESTMENTS */
+async function renderInvestments() {
+  showLoading(true);
+  try {
+    const users = await getAllUsers();
+    const rows = [];
+    users.forEach(u => {
+      (u.investments || []).forEach(inv => {
+        rows.push(Object.assign({}, inv, { username: u.username, phone: u.phone }));
+      });
+    });
+    rows.sort((a, b) => new Date(b.at) - new Date(a.at));
+
+    const tbody = document.getElementById("investments-tbody");
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No investment orders yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(i => `
+      <tr>
+        <td><strong>${i.username}</strong></td>
+        <td>${i.phone || '—'}</td>
+        <td>${i.planName}</td>
+        <td><strong>${Number(i.amount).toLocaleString()} RWF</strong></td>
+        <td>${new Date(i.at).toLocaleString()}</td>
+        <td><span class="badge badge-${i.status === 'approved' ? 'approved' : i.status}">${i.status.toUpperCase()}</span></td>
+        <td class="actions">
+          ${i.status === 'pending' ? `
+            <button class="btn btn-sm btn-success" onclick="approveInvestment('${i.username}', ${i.id})">Approve</button>
+            <button class="btn btn-sm btn-danger" onclick="rejectInvestment('${i.username}', ${i.id})">Reject</button>
+          ` : '—'}
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function approveInvestment(username, id) {
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    const user = doc.data();
+    const investments = user.investments || [];
+    const item = investments.find(x => x.id === id);
+    if (!item) return;
+    item.status = "approved";
+    const hist = user.history || [];
+    hist.unshift({
+      type: "investment_approved",
+      amount: item.amount,
+      note: `Investment Activated: ${item.planName}`,
+      at: new Date().toISOString()
+    });
+    await updateUser(username, { investments, history: hist });
+    alert("Investment approved!");
+    renderInvestments();
+    renderOverview();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function rejectInvestment(username, id) {
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    const user = doc.data();
+    const investments = user.investments || [];
+    const item = investments.find(x => x.id === id);
+    if (!item) return;
+    item.status = "rejected";
+    await updateUser(username, { investments });
+    renderInvestments();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* WITHDRAWALS */
+async function renderWithdrawals() {
+  showLoading(true);
+  try {
+    const users = await getAllUsers();
+    const rows = [];
+    users.forEach(u => {
+      (u.withdrawals || []).forEach(w => {
+        rows.push(Object.assign({}, w, { username: u.username }));
+      });
+    });
+    rows.sort((a, b) => new Date(b.at) - new Date(a.at));
+
+    const tbody = document.getElementById("withdrawals-tbody");
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">No withdrawal requests yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(w => `
+      <tr>
+        <td><strong>${w.username}</strong></td>
+        <td>${w.method || 'MoMo'}</td>
+        <td>${w.phone}</td>
+        <td><strong>${Number(w.amount).toLocaleString()} RWF</strong></td>
+        <td>${new Date(w.at).toLocaleString()}</td>
+        <td><span class="badge badge-${w.status === 'approved' ? 'approved' : w.status}">${w.status.toUpperCase()}</span></td>
+        <td class="actions">
+          ${w.status === 'pending' ? `
+            <button class="btn btn-sm btn-success" onclick="approveWithdraw('${w.username}', ${w.id})">Approve</button>
+            <button class="btn btn-sm btn-danger" onclick="rejectWithdraw('${w.username}', ${w.id})">Reject</button>
+          ` : '—'}
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function approveWithdraw(username, id) {
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    const user = doc.data();
+    const withdrawals = user.withdrawals || [];
+    const wd = withdrawals.find(w => w.id === id);
+    if (!wd) return;
+    wd.status = "approved";
+    await updateUser(username, { withdrawals });
+    alert(`Withdrawal of ${wd.amount.toLocaleString()} RWF marked as PAID to ${wd.phone}.`);
+    renderWithdrawals();
+    renderOverview();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function rejectWithdraw(username, id) {
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    const user = doc.data();
+    const withdrawals = user.withdrawals || [];
+    const wd = withdrawals.find(w => w.id === id);
+    if (!wd) return;
+    wd.status = "rejected";
+    const refundedBal = (user.balance || 0) + wd.amount;
+    const hist = user.history || [];
+    hist.unshift({
+      type: "refund",
+      amount: wd.amount,
+      note: "Withdrawal Rejected & Refunded",
+      at: new Date().toISOString()
+    });
+    await updateUser(username, { withdrawals, balance: refundedBal, history: hist });
+    alert("Withdrawal rejected and balance refunded to user.");
+    renderWithdrawals();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* ALL TRANSACTIONS */
+async function renderAllTransactions() {
+  showLoading(true);
+  try {
+    const users = await getAllUsers();
+    const all = [];
+    users.forEach(u => {
+      (u.history || []).forEach(h => {
+        all.push(Object.assign({}, h, { username: u.username }));
+      });
+    });
+    all.sort((a, b) => new Date(b.at) - new Date(a.at));
+
+    const tbody = document.getElementById("transactions-tbody");
+    if (!all.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">No transactions recorded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = all.slice(0, 100).map(t => `
+      <tr>
+        <td><strong>${t.username}</strong></td>
+        <td>${t.note}</td>
+        <td><strong>${Number(t.amount).toLocaleString()} RWF</strong></td>
+        <td>${new Date(t.at).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* SETTINGS */
+async function loadSettingsForm() {
+  showLoading(true);
+  try {
+    const s = await getSettings();
+    document.getElementById("set-paycode").value = s.payCode || "000564";
+    document.getElementById("set-payname").value = s.payName || "N AND M PHONE SHOP LTD";
+    document.getElementById("set-payamount").value = s.payAmount || 4700;
+    document.getElementById("set-bonus").value = s.welcomeBonus || 7500;
+    document.getElementById("set-ussd").value = s.ussdTemplate || "*182*8*1*{CODE}*{AMOUNT}#";
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function saveSettings() {
+  showLoading(true);
+  try {
+    const s = {
+      payCode: document.getElementById("set-paycode").value.trim() || "000564",
+      payName: document.getElementById("set-payname").value.trim() || "N AND M PHONE SHOP LTD",
+      payAmount: parseInt(document.getElementById("set-payamount").value, 10) || 4700,
+      welcomeBonus: parseInt(document.getElementById("set-bonus").value, 10) || 7500,
+      ussdTemplate: document.getElementById("set-ussd").value.trim() || "*182*8*1*{CODE}*{AMOUNT}#"
+    };
+    await db.collection("settings").doc("main").set(s);
+    alert("Payment & MoMo settings saved to Firestore!");
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function addBalanceManual() {
+  const username = document.getElementById("addbal-user").value.trim();
+  const amount = parseInt(document.getElementById("addbal-amount").value, 10);
+  if (!username || !amount) {
+    alert("Enter username and amount.");
+    return;
+  }
+  showLoading(true);
+  try {
+    const doc = await db.collection("users").doc(username.toLowerCase()).get();
+    if (!doc.exists) {
+      alert("User not found.");
+      return;
+    }
+    const user = doc.data();
+    const newBal = (user.balance || 0) + amount;
+    const hist = user.history || [];
+    hist.unshift({
+      type: "admin_credit",
+      amount,
+      note: "Admin Balance Top-up",
+      at: new Date().toISOString()
+    });
+    await updateUser(username, { balance: newBal, history: hist });
+    alert(`+${amount.toLocaleString()} RWF credited to ${username}.`);
+    document.getElementById("addbal-user").value = "";
+    document.getElementById("addbal-amount").value = "";
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+if (sessionStorage.getItem("travolium_admin") === "1") {
+  document.getElementById("admin-login").classList.add("hidden");
+  document.getElementById("admin-app").classList.remove("hidden");
+  showPage("overview");
+}
+</script>
+</body>
+</html>
