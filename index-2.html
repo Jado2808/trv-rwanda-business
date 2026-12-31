@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230d9488%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230284c8%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2221%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.2%22%2F%3E%3Cpath%20d%3D%22M11%2032h42M32%2011c7%206%2010%2013%2010%2021S39%2047%2032%2053M32%2011c-7%206-10%2013-10%2021s3%2015%2010%2021%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M26%2023h12M32%2023v20%22%20fill%3D%22none%22%20stroke%3D%22%23fbbf24%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>TRAVOLIUM COMPANY LTD – Business Task Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --secondary: #0284c8;
+      --accent: #ea580c;
+      --accent-dark: #c2410c;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #ccfbf1;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 12px 32px -8px rgba(13, 148, 136, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+    body, button, input, select { letter-spacing: -0.01em; }
+    p, label, span, button, h1, h2, h3, h4 { overflow-wrap: anywhere; }
+    .ico i, .nav-ico i { line-height: 1; }
+    .nav-btn span.nav-ico { display:flex; align-items:center; justify-content:center; font-size:1.08rem; }
+    .menu-tile .ico { font-size:1.2rem; }
+    .btn i { margin-right: 5px; }
+    .bonus-banner .tag i { margin-right: 6px; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: linear-gradient(160deg, #ecfdf5 0%, #f0f9ff 45%, #fff7ed 100%);
+      min-height: 100vh;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 85px;
+    }
+
+    .app-header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .header-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+    .brand-text span {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 18px 14px; }
+
+    .auth-hero { text-align: center; margin: 10px 0 20px; }
+    .auth-badge {
+      display: inline-block;
+      background: rgba(13, 148, 136, 0.12);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .auth-hero h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-hero p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(13, 148, 136, 0.1);
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: #f0fdfa;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 54px; }
+    .toggle-pass {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      background: transparent; border: 0; border-radius: 9px; cursor: pointer;
+      color: var(--primary); font-size: 1.05rem;
+    }
+    .toggle-pass:active { background: rgba(13,148,136,.1); transform: translateY(-50%) scale(.94); }
+    .toggle-pass i { pointer-events: none; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 13px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.32);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+    }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn-outline { background: #f0fdfa; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 8px 12px; font-size: 0.82rem; width: auto; }
+
+    .link-row { text-align: center; margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
+    .link-row a { color: var(--primary); font-weight: 700; text-decoration: none; }
+
+    .bonus-banner {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c8 55%, #0369a1 100%);
+      border-radius: 18px;
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(13, 148, 136, 0.3);
+    }
+    .bonus-banner .tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bonus-banner .amount { font-size: 2rem; font-weight: 800; margin-top: 4px; }
+
+    .momo-box {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border: 1.5px solid #fdba74;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .momo-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .momo-badge {
+      background: #ea580c;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .momo-head h3 { font-size: 1rem; font-weight: 800; color: #9a3412; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(154, 52, 18, 0.2);
+      font-size: 0.88rem;
+    }
+    .detail-row span:first-child { color: #9a3412; font-weight: 500; }
+    .detail-row span:last-child { font-weight: 800; color: #431407; }
+
+    /* FIXED USSD – wraps cleanly, never overflows boundary */
+    .ussd-display {
+      background: #ffffff;
+      border: 1.5px solid #ea580c;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 12px 0;
+      letter-spacing: 0.3px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      white-space: normal;
+      max-width: 100%;
+    }
+
+    .user-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.25);
+    }
+    .stat-banner.gold {
+      background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.25);
+    }
+    .stat-banner .lbl { font-size: 0.75rem; font-weight: 700; opacity: 0.88; letter-spacing: 0.6px; text-transform: uppercase; }
+    .stat-banner .val { font-size: 1.85rem; font-weight: 800; margin-top: 2px; }
+
+    .countdown-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .countdown-time {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #ccfbf1;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .grid-menu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .menu-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .menu-tile:active { transform: scale(0.97); }
+    .menu-tile .ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+    .menu-tile span { font-size: 0.88rem; font-weight: 700; color: var(--text); display: block; }
+
+    .live-header {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .live-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+    .live-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideIn 0.35s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .live-user { display: flex; align-items: center; gap: 10px; }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ccfbf1, #e0f2fe);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .live-name { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .live-phone { font-size: 0.76rem; color: var(--muted); }
+    .live-amt { font-size: 0.92rem; font-weight: 800; color: var(--success); }
+
+    .task-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .task-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ccfbf1;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .task-media {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: 13px;
+      display: block;
+      margin-bottom: 12px;
+      background: #0f172a;
+    }
+    .video-box {
+      position: relative;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #0f172a;
+    }
+    .video-box img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+      opacity: 0.82;
+    }
+    .video-overlay-timer {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+    }
+    .progress-bar-wrap {
+      width: 75%;
+      height: 8px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #ea580c;
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+
+    .plan-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .plan-badge {
+      display: inline-block;
+      background: #ffedd5;
+      color: #c2410c;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .plan-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 12px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 60;
+      box-shadow: 0 -4px 15px rgba(15, 23, 42, 0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 6px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .nav-ico { transform: translateY(-1px); }
+    .nav-ico { transition: transform .18s ease; }
+    .nav-btn span.nav-ico { font-size: 1.15rem; }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      color: #fff;
+      font-weight: 700;
+      gap: 12px;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255,255,255,0.25);
+      border-top-color: #ea580c;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92%;
+      width: 420px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 900;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    .toast-success { background: #059669; color: #fff; }
+    .toast-error { background: #dc2626; color: #fff; }
+    .toast-info { background: #0d9488; color: #fff; }
+    .toast-warning { background: #ea580c; color: #fff; }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .card-title, .sub-header h2, .auth-hero h2 { letter-spacing: -0.035em; }
+    .card-sub, .auth-hero p { line-height: 1.65; }
+    .menu-tile .ico { box-shadow: inset 0 0 0 1px rgba(15,23,42,.04); }
+    .nav-btn { min-width: 54px; }
+    .nav-btn .nav-ico { width: 25px; height: 23px; }
+    .bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    @media (max-width: 360px) {
+      .nav-btn { font-size: .62rem; padding-left: 3px; padding-right: 3px; }
+      .container { padding-left: 11px; padding-right: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loading-text">Processing, please wait...</div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-icon">T</div>
+      <div class="brand-text">
+        <h1>TRAVOLIUM COMPANY LTD</h1>
+        <span>Business Task Dashboard</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- REGISTER VIEW -->
+    <div id="view-register">
+      <div class="auth-hero">
+        <h2>Create Account</h2>
+        <p>Join TRAVOLIUM COMPANY LTD and earn daily from tasks</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" />
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="reg-fullname" placeholder="Enter your full name" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number (MTN / Airtel)</label>
+          <input type="tel" id="reg-phone" placeholder="078XXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>Password (min 6 characters)</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-password" placeholder="Create password" minlength="6" />
+            <button type="button" class="toggle-pass" aria-label="Show password" title="Show password" onclick="togglePass('reg-password', this)"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" id="reg-confirm" placeholder="Confirm password" minlength="6" />
+            <button type="button" class="toggle-pass" aria-label="Show password" title="Show password" onclick="togglePass('reg-confirm', this)"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-register" onclick="doRegister()">Register Now</button>
+        <div class="link-row">Already have an account? <a href="#" onclick="showView('login');return false;">Sign In</a></div>
+      </div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="view-login" class="hidden">
+      <div class="auth-hero">
+        <div class="auth-badge">WELCOME BACK</div>
+        <h2>Sign In</h2>
+        <p>Access your TRAVOLIUM COMPANY LTD dashboard</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" placeholder="Enter your password" />
+            <button type="button" class="toggle-pass" aria-label="Show password" title="Show password" onclick="togglePass('login-password', this)"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-login" onclick="doLogin()">Sign In</button>
+        <div class="link-row">Don't have an account? <a href="#" onclick="showView('register');return false;">Create Account</a></div>
+      </div>
+    </div>
+
+    <!-- ACTIVATION PAYMENT VIEW -->
+    <div id="view-payment" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Payment Information</h2>
+        <p class="card-sub">Complete your account activation fee to unlock your dashboard</p>
+
+        <div class="bonus-banner">
+          <div class="tag"><i class="fa-solid fa-gift" aria-hidden="true"></i> WELCOME BONUS</div>
+          <div class="amount" id="pay-bonus-display">7,500 RWF</div>
+        </div>
+
+        <div class="momo-box">
+          <div class="momo-head">
+            <span class="momo-badge">MTN</span>
+            <h3>Pay with MTN MoMo</h3>
+          </div>
+          <div class="detail-row">
+            <span>Name</span>
+            <span id="pay-name-display">N AND M PHONE SHOP LTD</span>
+          </div>
+          <div class="detail-row">
+            <span>Code</span>
+            <span id="pay-code-display">000564</span>
+          </div>
+          <div class="detail-row">
+            <span>Amount</span>
+            <span id="pay-amount-display">4,700 RWF</span>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#9a3412;margin-top:10px;">USSD Code</div>
+          <div class="ussd-display" id="pay-ussd-display">*182*8*1*000564*4700#</div>
+
+          <button class="btn btn-primary" style="margin-bottom:10px;" onclick="dialActivationUSSD()"><i class="fa-solid fa-phone" aria-hidden="true"></i> Dial MTN USSD</button>
+          <button class="btn btn-emerald" id="pay-now-btn" onclick="dialActivationUSSD()"><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Pay Now — 4,700 RWF</button>
+        </div>
+
+        <button class="btn btn-dark" onclick="continueToDashboard()">Continue to Dashboard →</button>
+
+        <div id="pending-notice" class="hidden" style="margin-top:14px;background:#ffedd5;border:1px solid #ea580c;color:#9a3412;padding:12px;border-radius:12px;font-size:0.84rem;font-weight:600;text-align:center;">
+          ⏳ Your payment verification is under review. Please wait for admin approval to access your account.
+        </div>
+
+        <div class="link-row"><a href="#" onclick="logout();return false;">Log Out</a></div>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD VIEW -->
+    <div id="view-dashboard" class="hidden">
+
+      <!-- HOME TAB -->
+      <div id="tab-home">
+        <div class="user-pill">
+          <span id="dash-fullname">User Name</span>
+          <span style="font-size:0.75rem;background:#d1fae5;color:#065f46;padding:4px 10px;border-radius:999px;">ACTIVE</span>
+        </div>
+
+        <div class="stat-banner">
+          <div class="lbl">Welcome Bonus</div>
+          <div class="val" id="dash-bonus-val">7,500 RWF</div>
+        </div>
+
+        <div class="stat-banner gold">
+          <div class="lbl">Available Balance</div>
+          <div class="val" id="dash-balance-val">7,500 RWF</div>
+        </div>
+
+        <div class="countdown-bar">
+          <span>⏳ Tasks reset in</span>
+          <span class="countdown-time" id="global-countdown">23:59:59</span>
+        </div>
+
+        <div class="grid-menu">
+          <div class="menu-tile" onclick="openSubTab('videos')">
+            <div class="ico" style="background:#ffedd5;color:#c2410c;">▶️</div>
+            <span>Video Tasks</span>
+          </div>
+          <div class="menu-tile" onclick="openSubTab('photos')">
+            <div class="ico" style="background:#ccfbf1;color:#0d9488;"><i class="fa-regular fa-image" aria-hidden="true"></i></div>
+            <span>Photo Tasks</span>
+          </div>
+          <div class="menu-tile" onclick="openSubTab('withdraw')">
+            <div class="ico" style="background:#fee2e2;color:#dc2626;"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+            <span>Withdraw</span>
+          </div>
+          <div class="menu-tile" onclick="openSubTab('investment')">
+            <div class="ico" style="background:#e0f2fe;color:#0284c8;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+            <span>Investment Plan</span>
+          </div>
+          <div class="menu-tile" onclick="openSubTab('history')">
+            <div class="ico" style="background:#f3e8ff;color:#7c3aed;"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></div>
+            <span>History</span>
+          </div>
+          <div class="menu-tile" onclick="openSubTab('account')">
+            <div class="ico" style="background:#e0f2fe;color:#0284c7;"><i class="fa-regular fa-user" aria-hidden="true"></i></div>
+            <span>Account</span>
+          </div>
+        </div>
+
+        <div class="live-header">
+          <div style="font-weight:800;font-size:0.95rem;"><span class="live-dot"></span>Live Transactions</div>
+          <span style="font-size:0.75rem;color:var(--success);font-weight:700;">● Real-Time Payouts</span>
+        </div>
+        <div class="live-list" id="live-transactions-list"></div>
+
+        <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log Out</button>
+      </div>
+
+      <!-- PHOTO TASKS TAB -->
+      <div id="tab-photos" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;"><i class="fa-regular fa-image" aria-hidden="true"></i> Photo Tasks (15 Tasks)</h2>
+        </div>
+        <div class="countdown-bar">
+          <span>⏳ New photo tasks in</span>
+          <span class="countdown-time" id="photo-countdown">23:59:59</span>
+        </div>
+        <div id="photo-tasks-container"></div>
+      </div>
+
+      <!-- VIDEO TASKS TAB -->
+      <div id="tab-videos" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;">▶️ Video Tasks (6 Videos • 8s)</h2>
+        </div>
+        <div class="countdown-bar">
+          <span>⏳ New video tasks in</span>
+          <span class="countdown-time" id="video-countdown">23:59:59</span>
+        </div>
+        <div id="video-tasks-container"></div>
+      </div>
+
+      <!-- INVESTMENT PLAN TAB -->
+      <div id="tab-investment" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Investment Plans</h2>
+        </div>
+        <div id="investment-plans-container"></div>
+      </div>
+
+      <!-- WITHDRAW TAB -->
+      <div id="tab-withdraw" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Withdraw</h2>
+        </div>
+        <div class="card">
+          <div style="font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Available Balance</div>
+          <div style="font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:16px;" id="wd-avail-bal">0 RWF</div>
+          <div class="form-group">
+            <label>Method</label>
+            <select id="wd-method">
+              <option value="MTN MoMo">MTN MoMo</option>
+              <option value="Airtel Money">Airtel Money</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="wd-phone" placeholder="078XXXXXXX" />
+          </div>
+          <div class="form-group">
+            <label>Amount (min 5,000 RWF)</label>
+            <input type="number" id="wd-amount" placeholder="5000" />
+          </div>
+          <button class="btn btn-primary" onclick="submitWithdraw()">Submit Withdrawal</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:12px;">Withdrawal History</h3>
+          <div id="wd-history-list"></div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="tab-history" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Transaction History</h2>
+        </div>
+        <div class="card">
+          <div id="full-history-list"></div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT TAB -->
+      <div id="tab-account" class="hidden">
+        <div class="sub-header">
+          <button class="back-btn" onclick="openSubTab('home')">← Back</button>
+          <h2 style="font-size:1.15rem;font-weight:800;"><i class="fa-regular fa-user" aria-hidden="true"></i> My Account</h2>
+        </div>
+        <div class="card">
+          <div style="margin-bottom:12px;"><strong>Full Name:</strong> <span id="acc-name">—</span></div>
+          <div style="margin-bottom:12px;"><strong>Username:</strong> <span id="acc-user">—</span></div>
+          <div style="margin-bottom:12px;"><strong>Phone:</strong> <span id="acc-phone">—</span></div>
+          <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log Out</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav hidden" id="bottom-nav">
+    <button class="nav-btn active" data-nav="home" onclick="openSubTab('home')"><span class="nav-ico"><i class="fa-solid fa-house"></i></span>Home</button>
+    <button class="nav-btn" data-nav="photos" onclick="openSubTab('photos')"><span class="nav-ico"><i class="fa-regular fa-image"></i></span>Photos</button>
+    <button class="nav-btn" data-nav="videos" onclick="openSubTab('videos')"><span class="nav-ico"><i class="fa-solid fa-play"></i></span>Videos</button>
+    <button class="nav-btn" data-nav="withdraw" onclick="openSubTab('withdraw')"><span class="nav-ico"><i class="fa-solid fa-wallet"></i></span>Withdraw</button>
+    <button class="nav-btn" data-nav="account" onclick="openSubTab('account')"><span class="nav-ico"><i class="fa-regular fa-user"></i></span>Account</button>
+  </nav>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBI_e3uF2dvxrnLoEUHviSmKpTtKsf7tfU",
+  authDomain: "trv-rwa.firebaseapp.com",
+  projectId: "trv-rwa",
+  storageBucket: "trv-rwa.firebasestorage.app",
+  messagingSenderId: "445270970241",
+  appId: "1:445270970241:web:c2ea517d8f635edf3f6280",
+  measurementId: "G-3XLWBGSN39"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let appSettings = {
+  payCode: "000564",
+  payName: "N AND M PHONE SHOP LTD",
+  payAmount: 4700,
+  welcomeBonus: 7500,
+  ussdTemplate: "*182*8*1*{CODE}*{AMOUNT}#"
+};
+
+const PHOTO_TASKS = [
+  { id: 1, title: "Like Scenic Mountain", reward: 350, img: "https://picsum.photos/seed/trav1/600/400" },
+  { id: 2, title: "Like City Lights", reward: 350, img: "https://picsum.photos/seed/trav2/600/400" },
+  { id: 3, title: "Like Beach Sunset", reward: 350, img: "https://picsum.photos/seed/trav3/600/400" },
+  { id: 4, title: "Like Forest Path", reward: 350, img: "https://picsum.photos/seed/trav4/600/400" },
+  { id: 5, title: "Like Modern Architecture", reward: 350, img: "https://picsum.photos/seed/trav5/600/400" },
+  { id: 6, title: "Like Lake Reflection", reward: 350, img: "https://picsum.photos/seed/trav6/600/400" },
+  { id: 7, title: "Like Street Market", reward: 350, img: "https://picsum.photos/seed/trav7/600/400" },
+  { id: 8, title: "Like Desert Dunes", reward: 350, img: "https://picsum.photos/seed/trav8/600/400" },
+  { id: 9, title: "Like Night Skyline", reward: 350, img: "https://picsum.photos/seed/trav9/600/400" },
+  { id: 10, title: "Like Tropical Island", reward: 350, img: "https://picsum.photos/seed/trav10/600/400" },
+  { id: 11, title: "Like Snow Peak", reward: 350, img: "https://picsum.photos/seed/trav11/600/400" },
+  { id: 12, title: "Like Riverside Walk", reward: 350, img: "https://picsum.photos/seed/trav12/600/400" },
+  { id: 13, title: "Like Historic Bridge", reward: 350, img: "https://picsum.photos/seed/trav13/600/400" },
+  { id: 14, title: "Like Flower Field", reward: 350, img: "https://picsum.photos/seed/trav14/600/400" },
+  { id: 15, title: "Like Mountain Lake", reward: 350, img: "https://picsum.photos/seed/trav15/600/400" }
+];
+
+const VIDEO_TASKS = [
+  { id: 1, title: "Watch Travel Intro", reward: 800, img: "https://picsum.photos/seed/vid1/600/400" },
+  { id: 2, title: "Watch City Tour", reward: 800, img: "https://picsum.photos/seed/vid2/600/400" },
+  { id: 3, title: "Watch Nature Clip", reward: 800, img: "https://picsum.photos/seed/vid3/600/400" },
+  { id: 4, title: "Watch Food Guide", reward: 800, img: "https://picsum.photos/seed/vid4/600/400" },
+  { id: 5, title: "Watch Adventure", reward: 800, img: "https://picsum.photos/seed/vid5/600/400" },
+  { id: 6, title: "Watch Sunset View", reward: 800, img: "https://picsum.photos/seed/vid6/600/400" }
+];
+
+const INVESTMENT_PLANS = [
+  { id: 1, name: "Starter Share", amount: 15000, dailyReturn: "1,500 RWF / day" },
+  { id: 2, name: "Growth Share", amount: 35000, dailyReturn: "4,200 RWF / day" },
+  { id: 3, name: "Premium Share", amount: 75000, dailyReturn: "10,500 RWF / day" },
+  { id: 4, name: "Elite Share", amount: 150000, dailyReturn: "24,000 RWF / day" }
+];
+
+const FAKE_NAMES = [
+  "Nyiransabimana Grace", "Ishimwe Eric", "Uwamahoro Alice", "Munyaneza Olivier",
+  "Mutoni Chantal", "Niyonzima Emmanuel", "Ingabire Solange", "Rurangwa Claude",
+  "Mukandayisenga Diane", "Habimana Jean Paul", "Uwase Aline", "Nsengiyumva Patrick",
+  "Murekatete Clarisse", "Bizimana Samuel", "Umutoniwase Sandrine", "Ndayishimiye Kevin",
+  "Mukamana Beatrice", "Twagirayezu Bosco", "Iradukunda Divine", "Hakizimana Thierry",
+  "Umutesi Yvonne", "Kamanzi Gilbert", "Nyirahabimana Vestine", "Mugisha Christian"
+];
+
+function showLoading(v, msg) {
+  document.getElementById('loading-text').textContent = msg || 'Processing, please wait...';
+  document.getElementById('loading').classList.toggle('hidden', !v);
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.className = 'toast toast-' + (type || 'info');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 4200);
+}
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  const showing = inp.type === 'password';
+  inp.type = showing ? 'text' : 'password';
+  const icon = btn.querySelector('i');
+  if (icon) icon.className = showing ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  btn.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+  btn.title = showing ? 'Hide password' : 'Show password';
+}
+
+function formatUSSD(code, amount) {
+  const tpl = appSettings.ussdTemplate || '*182*8*1*{CODE}*{AMOUNT}#';
+  return tpl.replace('{CODE}', code).replace('{AMOUNT}', amount);
+}
+
+function triggerPhoneDial(ussdString) {
+  const encoded = ussdString.replace(/#/g, '%23');
+  window.location.href = 'tel:' + encoded;
+}
+
+function showView(viewName) {
+  ['register', 'login', 'payment', 'dashboard'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+  });
+  document.getElementById('view-' + viewName).classList.remove('hidden');
+  document.getElementById('bottom-nav').classList.toggle('hidden', viewName !== 'dashboard');
+  window.scrollTo(0, 0);
+}
+
+function openSubTab(tab) {
+  ['home', 'photos', 'videos', 'investment', 'withdraw', 'history', 'account'].forEach(t => {
+    document.getElementById('tab-' + t).classList.add('hidden');
+  });
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-nav') === tab);
+  });
+  if (tab === 'photos') renderPhotoTasks();
+  if (tab === 'videos') renderVideoTasks();
+  if (tab === 'investment') renderInvestmentPlans();
+  if (tab === 'withdraw') loadWithdrawData();
+  if (tab === 'history') loadHistoryData();
+  window.scrollTo(0, 0);
+}
+
+function getCurrentUsername() { return localStorage.getItem('travolium_user'); }
+function setCurrentUsername(u) { localStorage.setItem('travolium_user', u); }
+function clearCurrentUsername() { localStorage.removeItem('travolium_user'); }
+
+async function loadSettings() {
+  try {
+    const doc = await db.collection('settings').doc('main').get();
+    if (doc.exists) {
+      appSettings = Object.assign(appSettings, doc.data());
+    } else {
+      await db.collection('settings').doc('main').set(appSettings);
+    }
+  } catch (e) {
+    console.warn('Settings fallback:', e);
+  }
+}
+
+async function getUser(username) {
+  if (!username) return null;
+  const doc = await db.collection('users').doc(username.toLowerCase()).get();
+  return doc.exists ? Object.assign({ id: doc.id }, doc.data()) : null;
+}
+
+async function updateUser(username, data) {
+  await db.collection('users').doc(username.toLowerCase()).update(data);
+}
+
+/* REGISTER */
+async function doRegister() {
+  const username = document.getElementById('reg-username').value.trim();
+  const fullname = document.getElementById('reg-fullname').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const confirm = document.getElementById('reg-confirm').value;
+
+  if (!username || !fullname || !phone || !password) {
+    showToast('Please fill in all fields.', 'error');
+    return;
+  }
+  if (password.length < 6) {
+    showToast('Password must be at least 6 characters.', 'error');
+    return;
+  }
+  if (password !== confirm) {
+    showToast('Passwords do not match.', 'error');
+    return;
+  }
+
+  showLoading(true, 'Creating your account...');
+  try {
+    const existing = await getUser(username);
+    if (existing) {
+      showToast('Username is already taken.', 'error');
+      return;
+    }
+    const newUser = {
+      username,
+      fullname,
+      phone,
+      password,
+      status: 'pending',
+      balance: 0,
+      welcomeGiven: false,
+      paymentSubmitted: false,
+      paymentAt: null,
+      photoCompleted: {},
+      videoCompleted: {},
+      cycleStart: Date.now(),
+      investments: [],
+      withdrawals: [],
+      history: [],
+      createdAt: new Date().toISOString()
+    };
+    await db.collection('users').doc(username.toLowerCase()).set(newUser);
+    setCurrentUsername(username);
+    showToast('Registration successful! Complete activation payment.', 'success');
+    await openPaymentView();
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* LOGIN */
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) {
+    showToast('Enter your username and password.', 'error');
+    return;
+  }
+  showLoading(true, 'Signing in...');
+  try {
+    const user = await getUser(username);
+    if (!user || user.password !== password) {
+      showToast('Invalid username or password.', 'error');
+      return;
+    }
+    setCurrentUsername(username);
+    await routeUser(user);
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+function logout() {
+  clearCurrentUsername();
+  showView('register');
+  showToast('Logged out successfully.', 'info');
+}
+
+async function routeUser(user) {
+  if (user.status === 'active') {
+    await openDashboard();
+  } else if (user.status === 'rejected') {
+    showToast('Your account was rejected by admin.', 'error');
+    showView('login');
+  } else {
+    await openPaymentView();
+  }
+}
+
+/* PAYMENT ACTIVATION VIEW */
+async function openPaymentView() {
+  await loadSettings();
+  const ussd = formatUSSD(appSettings.payCode, appSettings.payAmount);
+  document.getElementById('pay-bonus-display').textContent = Number(appSettings.welcomeBonus).toLocaleString() + ' RWF';
+  document.getElementById('pay-name-display').textContent = appSettings.payName;
+  document.getElementById('pay-code-display').textContent = appSettings.payCode;
+  document.getElementById('pay-amount-display').textContent = Number(appSettings.payAmount).toLocaleString() + ' RWF';
+  document.getElementById('pay-ussd-display').textContent = ussd;
+  document.getElementById('pay-now-btn').innerHTML = '<i class="fa-solid fa-credit-card" aria-hidden="true"></i> Pay Now — ' + Number(appSettings.payAmount).toLocaleString() + ' RWF';
+
+  const user = await getUser(getCurrentUsername());
+  if (user && user.paymentSubmitted) {
+    document.getElementById('pending-notice').classList.remove('hidden');
+  }
+  showView('payment');
+}
+
+function dialActivationUSSD() {
+  const ussd = formatUSSD(appSettings.payCode, appSettings.payAmount);
+  triggerPhoneDial(ussd);
+}
+
+async function continueToDashboard() {
+  showLoading(true, 'Checking payment verification...');
+  try {
+    const username = getCurrentUsername();
+    const user = await getUser(username);
+    if (!user) { showView('login'); return; }
+
+    if (user.status === 'active') {
+      await openDashboard();
+      return;
+    }
+
+    await updateUser(username, {
+      paymentSubmitted: true,
+      paymentAt: new Date().toISOString()
+    });
+
+    await new Promise(r => setTimeout(r, 1200));
+    document.getElementById('pending-notice').classList.remove('hidden');
+    showToast('Please wait while your activation payment is being verified by admin.', 'warning');
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* DASHBOARD */
+async function openDashboard() {
+  showLoading(true, 'Loading dashboard...');
+  try {
+    await loadSettings();
+    let user = await getUser(getCurrentUsername());
+    if (!user || user.status !== 'active') {
+      await routeUser(user || { status: 'pending' });
+      return;
+    }
+
+    const bonus = Number(appSettings.welcomeBonus) || 7500;
+    const userRef = db.collection('users').doc(user.username.toLowerCase());
+    const bonusResult = await db.runTransaction(async transaction => {
+      const snap = await transaction.get(userRef);
+      if (!snap.exists) throw new Error('User account was not found.');
+      const latest = snap.data();
+      const hist = Array.isArray(latest.history) ? latest.history.slice() : [];
+      const alreadyGranted = latest.welcomeGiven === true || hist.some(h =>
+        h && h.type === 'bonus' && h.note === 'Welcome Bonus Credited'
+      );
+      if (alreadyGranted) {
+        if (latest.welcomeGiven !== true) transaction.update(userRef, { welcomeGiven: true });
+        return false;
+      }
+      hist.unshift({
+        type: 'bonus',
+        amount: bonus,
+        note: 'Welcome Bonus Credited',
+        at: new Date().toISOString()
+      });
+      transaction.update(userRef, {
+        balance: (Number(latest.balance) || 0) + bonus,
+        welcomeGiven: true,
+        history: hist
+      });
+      return true;
+    });
+    user = await getUser(user.username);
+    if (bonusResult) {
+      showToast('Congratulations! ' + bonus.toLocaleString() + ' RWF Welcome Bonus added!', 'success');
+    }
+
+    const now = Date.now();
+    const cycleStart = user.cycleStart || now;
+    if (now - cycleStart >= 24 * 60 * 60 * 1000) {
+      await updateUser(user.username, {
+        cycleStart: now,
+        photoCompleted: {},
+        videoCompleted: {}
+      });
+      user = await getUser(user.username);
+    }
+
+    document.getElementById('dash-fullname').textContent = user.fullname;
+    document.getElementById('dash-bonus-val').textContent = Number(appSettings.welcomeBonus).toLocaleString() + ' RWF';
+    document.getElementById('dash-balance-val').textContent = (user.balance || 0).toLocaleString() + ' RWF';
+
+    document.getElementById('acc-name').textContent = user.fullname;
+    document.getElementById('acc-user').textContent = '@' + user.username;
+    document.getElementById('acc-phone').textContent = user.phone;
+
+    startCountdownTimer(user.cycleStart || now);
+    startLiveTransactions();
+    showView('dashboard');
+    openSubTab('home');
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* 24-HOUR COUNTDOWN TIMER */
+function startCountdownTimer(cycleStart) {
+  clearInterval(window._countdownInterval);
+  const endTime = cycleStart + (24 * 60 * 60 * 1000);
+  function tick() {
+    const diff = Math.max(0, endTime - Date.now());
+    const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    const str = `${hrs}:${mins}:${secs}`;
+    ['global-countdown', 'photo-countdown', 'video-countdown'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = str;
+    });
+  }
+  tick();
+  window._countdownInterval = setInterval(tick, 1000);
+}
+
+/* LIVE TRANSACTIONS TICKER */
+function generateFakeTx() {
+  const name = FAKE_NAMES[Math.floor(Math.random() * FAKE_NAMES.length)];
+  const prefix = ['078', '079', '072', '073'][Math.floor(Math.random() * 4)];
+  const d1 = Math.floor(10 + Math.random() * 89);
+  const d2 = Math.floor(100 + Math.random() * 899);
+  const amounts = [35000, 48000, 75000, 90000, 120000, 150000, 220000, 285000, 340000, 450000, 600000];
+  const amt = amounts[Math.floor(Math.random() * amounts.length)];
+  const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  return { name, phone: `+250 ${prefix}${d1}***${d2}`, amt, initials };
+}
+
+function startLiveTransactions() {
+  clearInterval(window._liveTxInterval);
+  const list = document.getElementById('live-transactions-list');
+  let items = Array.from({ length: 8 }, () => generateFakeTx());
+
+  function render() {
+    list.innerHTML = items.map(tx => `
+      <div class="live-item">
+        <div class="live-user">
+          <div class="avatar-circle">${tx.initials}</div>
+          <div>
+            <div class="live-name">${tx.name}</div>
+            <div class="live-phone">${tx.phone} • Paid via MoMo</div>
+          </div>
+        </div>
+        <div class="live-amt">+${tx.amt.toLocaleString()} RWF</div>
+      </div>
+    `).join('');
+  }
+  render();
+
+  window._liveTxInterval = setInterval(() => {
+    items.unshift(generateFakeTx());
+    if (items.length > 10) items.pop();
+    render();
+  }, 2800);
+}
+
+/* PHOTO AND VIDEO TASKS */
+async function getTaskUserOrThrow() {
+  const username = getCurrentUsername();
+  if (!username) {
+    showView('login');
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+  const user = await getUser(username);
+  if (!user) {
+    clearCurrentUsername();
+    showView('login');
+    throw new Error('Account not found. Please sign in again.');
+  }
+  if (user.status !== 'active') {
+    await routeUser(user);
+    throw new Error('Your account is not active yet.');
+  }
+  return user;
+}
+
+async function creditTaskReward(taskType, taskId, task) {
+  const username = getCurrentUsername();
+  if (!username) throw new Error('Your session has expired. Please sign in again.');
+  const userRef = db.collection('users').doc(username.toLowerCase());
+  return await db.runTransaction(async transaction => {
+    const snap = await transaction.get(userRef);
+    if (!snap.exists) throw new Error('Account not found. Please sign in again.');
+    const user = snap.data();
+    if (user.status !== 'active') throw new Error('Your account is not active yet.');
+
+    const field = taskType === 'photo' ? 'photoCompleted' : 'videoCompleted';
+    const completed = Object.assign({}, user[field] || {});
+    if (completed[taskId]) {
+      return { credited: false, balance: Number(user.balance) || 0 };
+    }
+
+    completed[taskId] = true;
+    const reward = Number(task.reward) || 0;
+    const newBalance = (Number(user.balance) || 0) + reward;
+    const history = Array.isArray(user.history) ? user.history.slice() : [];
+    history.unshift({
+      type: taskType + '_task',
+      amount: reward,
+      note: taskType === 'photo' ? `${task.title} Liked` : `${task.title} Watched (8s)`,
+      at: new Date().toISOString()
+    });
+
+    transaction.update(userRef, {
+      [field]: completed,
+      balance: newBalance,
+      history: history
+    });
+    return { credited: true, balance: newBalance };
+  });
+}
+
+function updateTaskBalanceDisplay(balance) {
+  const el = document.getElementById('dash-balance-val');
+  if (el) el.textContent = Number(balance || 0).toLocaleString() + ' RWF';
+}
+
+async function renderPhotoTasks() {
+  const container = document.getElementById('photo-tasks-container');
+  if (!container) return;
+  try {
+    const user = await getTaskUserOrThrow();
+    const done = user.photoCompleted || {};
+    container.innerHTML = PHOTO_TASKS.map(t => {
+      const isDone = !!done[t.id];
+      return `
+        <div class="task-card">
+          <span class="task-tag"><i class="fa-regular fa-image" aria-hidden="true"></i> Photo Task #${t.id}</span>
+          <img src="${t.img}" alt="${t.title}" class="task-media" loading="lazy" />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:0.98rem;">${t.title}</div>
+              <div style="font-weight:800;color:var(--success);font-size:0.9rem;">+${t.reward.toLocaleString()} RWF reward</div>
+            </div>
+            ${isDone ? '<span style="background:#d1fae5;color:#065f46;font-weight:800;font-size:0.78rem;padding:5px 10px;border-radius:999px;"><i class="fa-solid fa-check" aria-hidden="true"></i> Completed</span>' : ''}
+          </div>
+          <button class="btn ${isDone ? 'btn-outline' : 'btn-primary'}" ${isDone ? 'disabled' : `onclick="completePhotoTask(${t.id})"`}>
+            ${isDone ? 'Liked &amp; Rewarded' : 'Like Photo &amp; Earn ' + t.reward.toLocaleString() + ' RWF'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Photo task loading failed:', e);
+    if (e.message && !e.message.includes('sign in') && !e.message.includes('active')) showToast('Photo tasks: ' + e.message, 'error');
+  }
+}
+
+async function completePhotoTask(id) {
+  const task = PHOTO_TASKS.find(t => String(t.id) === String(id));
+  if (!task) return;
+  const btn = document.querySelector(`button[onclick="completePhotoTask(${Number(id)})"]`);
+  if (btn) btn.disabled = true;
+  showLoading(true, 'Crediting photo task reward...');
+  try {
+    await getTaskUserOrThrow();
+    const result = await creditTaskReward('photo', task.id, task);
+    if (result.credited) {
+      updateTaskBalanceDisplay(result.balance);
+      showToast(`+${task.reward.toLocaleString()} RWF added to your balance!`, 'success');
+    } else {
+      showToast('This photo task was already completed and rewarded.', 'info');
+    }
+    await renderPhotoTasks();
+  } catch (e) {
+    console.error('Photo reward failed:', e);
+    showToast('Could not credit photo reward: ' + e.message, 'error');
+    if (btn) btn.disabled = false;
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* VIDEO TASKS */
+async function renderVideoTasks() {
+  const container = document.getElementById('video-tasks-container');
+  if (!container) return;
+  try {
+    const user = await getTaskUserOrThrow();
+    const done = user.videoCompleted || {};
+    container.innerHTML = VIDEO_TASKS.map(v => {
+      const isDone = !!done[v.id];
+      return `
+        <div class="task-card">
+          <span class="task-tag" style="background:#ffedd5;color:#c2410c;">▶️ Video Task #${v.id} • 00:08</span>
+          <div class="video-box">
+            <img src="${v.img}" alt="${v.title}" />
+            <div id="vid-overlay-${v.id}" class="video-overlay-timer ${isDone ? '' : 'hidden'}">
+              <div id="vid-status-${v.id}" style="font-size:1.1rem;">${isDone ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Video Watched' : 'Playing... 8s'}</div>
+              <div class="progress-bar-wrap"><div id="vid-bar-${v.id}" class="progress-bar-fill" style="width:${isDone ? '100%' : '0%'}"></div></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:0.98rem;">${v.title}</div>
+              <div style="font-weight:800;color:var(--success);font-size:0.9rem;">+${v.reward.toLocaleString()} RWF reward</div>
+            </div>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Duration: 8 sec</span>
+          </div>
+          <button id="vid-btn-${v.id}" class="btn ${isDone ? 'btn-outline' : 'btn-amber'}" ${isDone ? 'disabled' : `onclick="playVideoTask(${v.id})"`}>
+            ${isDone ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Completed' : '<i class="fa-solid fa-play" aria-hidden="true"></i> Watch Video (8s)'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Video task loading failed:', e);
+    if (e.message && !e.message.includes('sign in') && !e.message.includes('active')) showToast('Video tasks: ' + e.message, 'error');
+  }
+}
+
+async function playVideoTask(id) {
+  const vid = VIDEO_TASKS.find(v => String(v.id) === String(id));
+  if (!vid) return;
+  window._activeVideoTimers = window._activeVideoTimers || {};
+  if (window._activeVideoTimers[id]) return;
+
+  const btn = document.getElementById('vid-btn-' + id);
+  const overlay = document.getElementById('vid-overlay-' + id);
+  const statusEl = document.getElementById('vid-status-' + id);
+  const barEl = document.getElementById('vid-bar-' + id);
+  if (!btn || !overlay || !statusEl || !barEl) return;
+
+  try {
+    const user = await getTaskUserOrThrow();
+    if ((user.videoCompleted || {})[id]) {
+      await renderVideoTasks();
+      return;
+    }
+  } catch (e) {
+    showToast(e.message, 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Watching Video...';
+  overlay.classList.remove('hidden');
+  let remaining = 8;
+  statusEl.textContent = `Watching... ${remaining}s remaining`;
+  barEl.style.width = '0%';
+
+  window._activeVideoTimers[id] = setInterval(async () => {
+    remaining -= 1;
+    barEl.style.width = ((8 - remaining) / 8) * 100 + '%';
+    if (remaining > 0) {
+      statusEl.textContent = `Watching... ${remaining}s remaining`;
+      return;
+    }
+
+    clearInterval(window._activeVideoTimers[id]);
+    delete window._activeVideoTimers[id];
+    statusEl.textContent = 'Crediting reward...';
+    showLoading(true, 'Crediting video reward...');
+    try {
+      const result = await creditTaskReward('video', vid.id, vid);
+      if (result.credited) {
+        updateTaskBalanceDisplay(result.balance);
+        showToast(`+${vid.reward.toLocaleString()} RWF earned from ${vid.title}!`, 'success');
+      } else {
+        showToast('This video task was already completed and rewarded.', 'info');
+      }
+      await renderVideoTasks();
+    } catch (e) {
+      console.error('Video reward failed:', e);
+      showToast('Could not credit video reward: ' + e.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-play" aria-hidden="true"></i> Try Again';
+      statusEl.textContent = 'Reward not credited. Please try again.';
+    } finally {
+      showLoading(false);
+    }
+  }, 1000);
+}
+
+/* INVESTMENT PLANS */
+function renderInvestmentPlans() {
+  const container = document.getElementById('investment-plans-container');
+  container.innerHTML = INVESTMENT_PLANS.map(p => {
+    const ussd = formatUSSD(appSettings.payCode, p.amount);
+    return `
+      <div class="plan-card">
+        <span class="plan-badge">INVESTMENT SHARE</span>
+        <div style="font-weight:800;font-size:1.05rem;">${p.name}</div>
+        <div class="plan-price">${p.amount.toLocaleString()} RWF</div>
+        <div style="font-size:0.82rem;color:var(--success);font-weight:700;margin-bottom:12px;">Estimated Profit: ${p.dailyReturn}</div>
+
+        <button class="btn btn-primary" onclick="togglePlanBox(${p.id})">Invest Now</button>
+
+        <div id="plan-pay-${p.id}" class="hidden" style="margin-top:12px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;">
+          <div style="font-weight:800;font-size:0.88rem;color:var(--text);">Pay via MTN MoMo</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Recipient: <strong>${appSettings.payName}</strong> (${appSettings.payCode})</div>
+          <div class="ussd-display" style="font-size:0.95rem;margin:8px 0;">${ussd}</div>
+          <button class="btn btn-emerald" onclick="investWithMTN(${p.id}, ${p.amount}, '${p.name}')"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> Invest with MTN</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function togglePlanBox(id) {
+  document.getElementById('plan-pay-' + id).classList.toggle('hidden');
+}
+
+async function investWithMTN(planId, amount, planName) {
+  showLoading(true, 'Preparing MTN MoMo payment...');
+  try {
+    const user = await getUser(getCurrentUsername());
+    const investments = user.investments || [];
+    investments.unshift({
+      id: Date.now(),
+      planName,
+      amount,
+      status: 'pending',
+      at: new Date().toISOString()
+    });
+    const hist = user.history || [];
+    hist.unshift({
+      type: 'investment',
+      amount,
+      note: `Investment Selected: ${planName}`,
+      at: new Date().toISOString()
+    });
+
+    await updateUser(user.username, { investments, history: hist });
+    const ussd = formatUSSD(appSettings.payCode, amount);
+    showLoading(false);
+    triggerPhoneDial(ussd);
+  } catch (e) {
+    showLoading(false);
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+/* WITHDRAW */
+async function loadWithdrawData() {
+  const user = await getUser(getCurrentUsername());
+  if (!user) return;
+  document.getElementById('wd-avail-bal').textContent = (user.balance || 0).toLocaleString() + ' RWF';
+  const wds = user.withdrawals || [];
+  const box = document.getElementById('wd-history-list');
+  if (!wds.length) {
+    box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);">No withdrawals yet.</p>';
+    return;
+  }
+  box.innerHTML = wds.map(w => `
+    <div class="history-row">
+      <div>
+        <div style="font-weight:700;">${w.method || 'MoMo'} • ${w.phone}</div>
+        <div style="font-size:0.75rem;color:var(--muted);">${new Date(w.at).toLocaleString()}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:800;">${w.amount.toLocaleString()} RWF</div>
+        <span style="font-size:0.72rem;font-weight:700;color:${w.status === 'approved' ? 'var(--success)' : w.status === 'rejected' ? 'var(--danger)' : '#d97706'};text-transform:uppercase;">${w.status}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function submitWithdraw() {
+  const method = document.getElementById('wd-method').value;
+  const phone = document.getElementById('wd-phone').value.trim();
+  const amount = parseInt(document.getElementById('wd-amount').value, 10);
+
+  if (!phone || phone.length < 10) {
+    showToast('Enter a valid mobile money number.', 'error');
+    return;
+  }
+  if (!amount || amount < 5000) {
+    showToast('Minimum withdrawal amount is 5,000 RWF.', 'error');
+    return;
+  }
+
+  showLoading(true, 'Submitting withdrawal request...');
+  try {
+    const user = await getUser(getCurrentUsername());
+    if (amount > (user.balance || 0)) {
+      showToast('Insufficient available balance.', 'error');
+      return;
+    }
+
+    const newBal = (user.balance || 0) - amount;
+    const withdrawals = user.withdrawals || [];
+    withdrawals.unshift({
+      id: Date.now(),
+      method,
+      phone,
+      amount,
+      status: 'pending',
+      at: new Date().toISOString()
+    });
+    const hist = user.history || [];
+    hist.unshift({
+      type: 'withdraw',
+      amount,
+      note: `Withdraw Request (${method} - ${phone})`,
+      at: new Date().toISOString()
+    });
+
+    await updateUser(user.username, {
+      balance: newBal,
+      withdrawals,
+      history: hist
+    });
+
+    document.getElementById('dash-balance-val').textContent = newBal.toLocaleString() + ' RWF';
+    document.getElementById('wd-phone').value = '';
+    document.getElementById('wd-amount').value = '';
+    showToast('Withdrawal request submitted successfully!', 'success');
+    await loadWithdrawData();
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  } finally {
+    showLoading(false);
+  }
+}
+
+/* HISTORY */
+async function loadHistoryData() {
+  const user = await getUser(getCurrentUsername());
+  const hist = (user && user.history) || [];
+  const box = document.getElementById('full-history-list');
+  if (!hist.length) {
+    box.innerHTML = '<p style="font-size:0.86rem;color:var(--muted);">No transactions yet.</p>';
+    return;
+  }
+  box.innerHTML = hist.map(h => {
+    const isMinus = h.type === 'withdraw' || h.type === 'investment';
+    return `
+      <div class="history-row">
+        <div>
+          <div style="font-weight:700;">${h.note}</div>
+          <div style="font-size:0.75rem;color:var(--muted);">${new Date(h.at).toLocaleString()}</div>
+        </div>
+        <div style="font-weight:800;color:${isMinus ? 'var(--danger)' : 'var(--success)'};">
+          ${isMinus ? '-' : '+'}${Number(h.amount).toLocaleString()} RWF
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* INIT */
+(async function init() {
+  showLoading(true, 'Connecting to TRAVOLIUM...');
+  clearCurrentUsername();
+  try {
+    await loadSettings();
+  } catch (e) {
+    console.warn('Unable to load settings on startup:', e);
+  } finally {
+    showView('register');
+    showLoading(false);
+  }
+})();
+</script>
+</body>
+</html>
